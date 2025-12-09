@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="card result-card">
+    <h2>{{ t('your_risk_is') }}</h2>
+    <div class="risk-score">{{ '%.1f'|format(score) }}%</div>
+    <div class="risk-category">{{ t(category_key) }}</div>
+
+    <p class="disclaimer">{{ t('disclaimer') }}</p>
+    <p class="contact">{{ t('contact_doctor') }}</p>
+
+    <div class="actions">
+      <a class="btn" href="{{ url_for('access') }}">{{ t('play_games') }}</a>
+      <a class="btn muted" href="{{ url_for('questionnaire_root') }}">{{ t('submit') }}</a>
+    </div>
+  </div>
+{% endblock %}

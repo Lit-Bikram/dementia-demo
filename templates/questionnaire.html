@@ -1,0 +1,61 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <form method="post" class="form long-form">
+    <h3>SECTION 1 — BASIC RISK FACTORS</h3>
+    <label>What is your age? <input name="age" type="number" min="0" /></label>
+    <label>How many hours of sleep do you get per night on average? <input name="sleep_hours" type="number" min="0" step="0.1" /></label>
+    <label>How many days per week do you exercise (at least 30 minutes)? <input name="exercise_days" type="number" min="0" max="7" /></label>
+    <label>How many close family members (parents/grandparents) had dementia? <input name="family_dementia" type="number" min="0" /></label>
+    <label>How many long-term diseases do you have? (e.g., diabetes, hypertension) <input name="long_term_diseases" type="number" min="0" /></label>
+    <label>How many medications do you take daily? <input name="medications_daily" type="number" min="0" /></label>
+    <label>How many times in the last month have you forgotten appointments or tasks? <input name="forgotten_times" type="number" min="0" /></label>
+    <label>How many falls or balance-related incidents have you had in the past year? <input name="falls_past_year" type="number" min="0" /></label>
+
+    <h3>SECTION 2 — LIFESTYLE &amp; HEALTH RISKS</h3>
+    {% for name,label in [('smoke','Do you smoke?'),('drink','Do you drink alcohol regularly (at least once per week)?'),('diabetes','Do you have diabetes?'),('high_bp','Do you have high blood pressure?'),('high_cholesterol','Do you have high cholesterol?'),('history_stroke','Do you have a history of stroke?')] %}
+      <div class="yn-row">
+        <label>{{ label }}</label>
+        <div>
+          <label><input type="radio" name="{{ name }}" value="yes"> Yes</label>
+          <label><input type="radio" name="{{ name }}" value="no"> No</label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <h3>SECTION 3 — COGNITIVE EARLY SIGNS</h3>
+    {% for name,label in [('forget_recent','Do you often forget recent conversations or events?'),('misplace_objects','Do you frequently misplace objects (keys, phone, wallet)?'),('confused_dates','Do you get confused about dates or time of day?'),('trouble_instructions','Do you have trouble following instructions or familiar tasks (e.g., cooking)?'),('difficult_concentrate','Do you find it difficult to concentrate for long periods?'),('word_finding','Do you struggle to find the right words while speaking?'),('get_lost','Do you get lost in familiar places?')] %}
+      <div class="yn-row">
+        <label>{{ label }}</label>
+        <div>
+          <label><input type="radio" name="{{ name }}" value="yes"> Yes</label>
+          <label><input type="radio" name="{{ name }}" value="no"> No</label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <h3>SECTION 4 — BEHAVIOURAL / MOOD CHANGES</h3>
+    {% for name,label in [('mood_changes','Have you experienced sudden mood changes recently?'),('feel_irritable','Have you felt unusually irritable, confused, or anxious?'),('others_noticed_change','Have others noticed a change in your personality or behaviour?')] %}
+      <div class="yn-row">
+        <label>{{ label }}</label>
+        <div>
+          <label><input type="radio" name="{{ name }}" value="yes"> Yes</label>
+          <label><input type="radio" name="{{ name }}" value="no"> No</label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <h3>SECTION 5 — DAILY FUNCTIONAL ABILITY</h3>
+    {% for name,label in [('need_help_daily','Do you need help with daily tasks (shopping, bills, medicines)?'),('forget_meals_meds','Do you forget to eat meals or take medicine on time?'),('struggle_money','Do you struggle to manage money or simple calculations?')] %}
+      <div class="yn-row">
+        <label>{{ label }}</label>
+        <div>
+          <label><input type="radio" name="{{ name }}" value="yes"> Yes</label>
+          <label><input type="radio" name="{{ name }}" value="no"> No</label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Submit responses</button>
+  </form>
+{% endblock %}

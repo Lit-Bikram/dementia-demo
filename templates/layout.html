@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dementia Predictor — Auth</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+
+  <body>
+    <div class="bg"></div>
+    <div class="center-wrap">
+      <div class="card">
+        <div class="card-header">
+          <h1>{{ t('title') }}</h1>
+          {% if username %}
+            <p class="muted">{{ t('welcome') }}{{ ", " + username if username else "" }}</p>
+          {% else %}
+            <p class="muted">{{ t('welcome') }}</p>
+          {% endif %}
+
+          <div class="lang-select">
+            <form method="post" action="/set_language" id="langForm">
+              <label for="lang" class="visually-hidden">{{ t('language') }}</label>
+              <div class="lang-pill" title="Change language">
+                <span class="globe">🌐</span>
+                <select name="lang" id="lang" onchange="document.getElementById('langForm').submit()">
+                  <option value="en" {{ 'selected' if current_lang=='en' else '' }}>English</option>
+                  <option value="es" {{ 'selected' if current_lang=='es' else '' }}>Español</option>
+                  <option value="hi" {{ 'selected' if current_lang=='hi' else '' }}>हिंदी</option>
+                  <option value="bn" {{ 'selected' if current_lang=='bn' else '' }}>বাংলা</option>
+                  <option value="ta" {{ 'selected' if current_lang=='ta' else '' }}>தமிழ்</option>
+                  <option value="te" {{ 'selected' if current_lang=='te' else '' }}>తెలుగు</option>
+                  <option value="mr" {{ 'selected' if current_lang=='mr' else '' }}>मराठी</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="signout">
+            {% if username %}
+              <a class="btn" href="/logout">Sign out</a>
+            {% endif %}
+          </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="messages">
+              {% for category, msg in messages %}
+                <div class="alert {{ category }}">{{ msg }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="card-body">
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

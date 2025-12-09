@@ -1,0 +1,167 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+  <form method="post" class="form long-form fade-target" id="quizForm">
+    <div class="progress-wrap">
+      <div class="progress" id="progressBar" data-section="{{ section }}" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <h3>{{ t(sec.title_key) }}</h3>
+
+    {% if sec.type == 'numeric' %}
+      {% for f in sec.fields %}
+        <label>{{ t('q_' + f) if t('q_' + f) else f.replace('_',' ').capitalize() }} <input name="{{ f }}" type="number" value="{{ partial.get(f,'') }}" /></label>
+      {% endfor %}
+    {% else %}
+      {% for f in sec.fields %}
+        <div class="yn-row">
+          <label>{{ t('q_' + f) if t('q_' + f) else f.replace('_',' ').capitalize() }}</label>
+          <div class="yn-controls">
+            <label><input type="radio" name="{{ f }}" value="yes" {% if partial.get(f) is sameas(true) %}checked{% endif %}> {{ t('yes') }}</label>
+            <label><input type="radio" name="{{ f }}" value="no" {% if partial.get(f) is sameas(false) %}checked{% endif %}> {{ t('no') }}</label>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      {% if section>1 %}
+        <a class="btn" href="{{ url_for('questionnaire_section', section=section-1) }}">Back</a>
+      {% endif %}
+      <button type="submit" class="btn" id="submitBtn">{% if section==5 %}{{ t('submit') }}{% else %}Next{% endif %}</button>
+    </div>
+  </form>
+
+  <div id="riskModal" class="modal-overlay" role="dialog" aria-hidden="true">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">×</button>
+      <h3>{{ t('your_risk_is') }}</h3>
+      <div class="circular-wrap">
+        <svg class="circular" viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
+          <defs>
+            <linearGradient id="circleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#6b21a8;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <circle class="circle-bg" cx="120" cy="120" r="100" stroke-width="12" fill="none" />
+          <circle class="circle-fg" cx="120" cy="120" r="100" stroke-width="12" fill="none" stroke-dasharray="628.32" stroke-dashoffset="628.32" />
+          <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" class="circle-text">0%</text>
+        </svg>
+      </div>
+      <div class="risk-category-large" id="modalCategory">{{ t('risk_moderate') }}</div>
+      <p class="disclaimer small">{{ t('disclaimer') }}</p>
+      
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:28px;">
+        <a class="btn" href="{{ url_for('access') }}" style="margin-top:0;padding:16px 24px;font-size:16px;font-weight:700;">Take various tests for more accurate results</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      const el = document.querySelector('.fade-target');
+      if(el) el.classList.add('fade-in','slide-in');
+      
+      const bar = document.getElementById('progressBar');
+      if(bar){
+        const section = parseInt(bar.dataset.section || '1', 10);
+        const total = 5;
+        const pct = Math.round((section-1)/(total-1)*100);
+        bar.style.width = pct + '%';
+      }
+      
+      let isLast = false;
+      {% if section==5 %}
+      isLast = true;
+      {% endif %}
+
+      if(isLast){
+        const form = document.getElementById('quizForm');
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const modal = document.getElementById('riskModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalCategory = document.getElementById('modalCategory');
+        
+        // Removed references to old buttons (modalDetails, modalAccess) here
+        
+        const catLabels = {
+          'risk_low': '{{ t("risk_low") }}',
+          'risk_moderate': '{{ t("risk_moderate") }}',
+          'risk_high': '{{ t("risk_high") }}',
+          'risk_very_high': '{{ t("risk_very_high") }}'
+        };
+
+        function showModal(score, category_key){
+          modal.setAttribute('aria-hidden','false');
+          modal.style.display = 'flex'; 
+          
+          modal.getBoundingClientRect(); 
+          modal.classList.add('show');
+
+          const fg = modal.querySelector('.circle-fg');
+          const txt = modal.querySelector('.circle-text');
+          const radius = 100;
+          const circumference = 2 * Math.PI * radius;
+          const percent = Math.max(0, Math.min(100, Math.round(score)));
+          const offset = circumference * (1 - percent/100);
+          
+          fg.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.2,.9,.2,1)';
+          fg.style.strokeDasharray = circumference;
+          fg.style.strokeDashoffset = circumference;
+          
+          setTimeout(()=>{
+            fg.style.strokeDashoffset = offset;
+          }, 100);
+          
+          let cur = 0;
+          const step = Math.max(1, Math.round(percent/30));
+          const iv = setInterval(()=>{
+            cur = Math.min(percent, cur + step);
+            txt.textContent = cur + '%';
+            if(cur >= percent) clearInterval(iv);
+          }, 20);
+          
+          modalCategory.textContent = catLabels[category_key] || category_key;
+          
+          modalCategory.className = 'risk-category-large'; 
+          if(category_key === 'risk_low') modalCategory.classList.add('cat-low');
+          if(category_key === 'risk_moderate') modalCategory.classList.add('cat-moderate');
+          if(category_key === 'risk_high') modalCategory.classList.add('cat-high');
+          if(category_key === 'risk_very_high') modalCategory.classList.add('cat-very_high');
+        }
+
+        modalClose.addEventListener('click', ()=>{ 
+          modal.style.display='none'; 
+          modal.classList.remove('show');
+          modal.setAttribute('aria-hidden','true'); 
+        });
+
+        if(form){
+            form.addEventListener('submit', function(ev){
+              ev.preventDefault();
+              submitBtn.disabled = true;
+              submitBtn.textContent = '...'; 
+              
+              const data = new FormData(form);
+              fetch('{{ url_for("api_submit_final") }}', {method:'POST', body: data})
+                .then(r=>r.json())
+                .then(j=>{
+                  if(j && typeof j.score !== 'undefined'){
+                    showModal(j.score, j.category_key || 'risk_moderate');
+                  } else {
+                    alert('Unexpected server response');
+                  }
+                })
+                .catch(err=>{ console.error(err); alert('Error submitting responses'); })
+                .finally(()=>{ 
+                    submitBtn.disabled = false; 
+                    submitBtn.textContent = '{{ t("submit") }}';
+                });
+            });
+        }
+      }
+    });
+  </script>
+{% endblock %}

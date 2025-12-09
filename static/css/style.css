@@ -1,0 +1,144 @@
+/* Clean, modern styles for login/register pages */
+:root{
+  --card-bg: rgba(255,255,255,0.96);
+  --muted: #6b7280;
+  --primary: #6b21a8; /* purple */
+  --accent: #06b6d4; /* cyan */
+}
+*{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,#0f172a 0%, #041025 60%);color:#0b1220}
+.bg{
+  position:fixed;inset:0;background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.03), transparent 20%),
+    radial-gradient(ellipse at 90% 90%, rgba(6,182,212,0.06), transparent 25%),
+    linear-gradient(135deg, rgba(107,33,168,0.28), rgba(6,182,212,0.12));
+  /* Place the decorative background behind content so it doesn't blur UI */
+  z-index: -1;
+  /* soft blur so the UI remains crisp */
+  backdrop-filter: blur(2px);
+  /* animated subtle gradient */
+  animation: bgFloat 12s linear infinite;
+}
+.bg::before,
+.bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:normal;opacity:0.22;display:block;background-repeat:no-repeat;background-position:center center;background-size:80%;}
+.bg::before{background-image:url('/static/img/brain.svg');transform:translateY(-6%) scale(1);left:-6%;background-position:left center}
+.bg::after{background-image:url('/static/img/neural.svg');transform:translateY(6%) scale(1);right:-6%;background-position:right center}
+.center-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;position:relative;z-index:1}
+.card{width:100%;max-width:420px;background:var(--card-bg);border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,0.5);overflow:hidden}
+.card{transition:box-shadow .36s ease, opacity .36s ease, transform .36s ease}
+/* Avoid changing the card position on hover (prevents hover flicker when interacting with fixed controls).
+  Only enhance shadow to give a lifted effect without moving the element. */
+.card:hover{transform:none;box-shadow:0 22px 50px rgba(2,6,23,0.6)}
+.card-header{padding:28px 32px 6px}
+.card-header h1{margin:0;font-size:20px;color:#0f172a}
+.card-header .muted{margin:6px 0 0;color:var(--muted);font-size:13px}
+.messages{padding:0 32px}
+.alert{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14px}
+.alert.success{background:#ecfeff;color:#064e3b}
+.alert.danger{background:#fff1f2;color:#7f1d1d}
+.alert.info{background:#eef2ff;color:#1e3a8a}
+.card-body{padding:18px 32px 28px}
+.form{display:flex;flex-direction:column;gap:12px}
+/* Questionnaire specific tweaks */
+.long-form h3{margin-top:14px;margin-bottom:6px;color:#0f172a}
+.yn-row{display:flex;align-items:flex-start;gap:12px}
+.yn-row label{margin:0;flex:1}
+.yn-controls{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.yn-controls label{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(2,6,23,0.02)}
+.yn-controls input[type="radio"]{margin:0}
+/* Split layout for access page */
+.split{display:flex;gap:18px}
+.split .left,.split .right{flex:1;padding:20px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,255,255,0.9));box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+.split h2{text-transform:lowercase;margin:0 0 8px;font-size:20px}
+.split .muted{color:var(--muted);font-size:13px}
+
+/* Transitions */
+.fade-target{opacity:0;transform:translateY(6px);transition:opacity .36s ease, transform .36s ease}
+.fade-in{opacity:1;transform:none}
+
+/* Page slide when navigating between sections - gentle left-to-right */
+.slide-in{animation: slideIn .36s cubic-bezier(.2,.9,.2,1) both}
+
+@keyframes slideIn{
+  from{opacity:0;transform:translateX(20px)}
+  to{opacity:1;transform:none}
+}
+
+@keyframes bgFloat{
+  0%{filter:hue-rotate(0deg) saturate(100%)}
+  50%{filter:hue-rotate(20deg) saturate(110%)}
+  100%{filter:hue-rotate(0deg) saturate(100%)}
+}
+
+/* Language selector */
+.lang-select{position:fixed;right:20px;top:18px;z-index:600}
+.lang-pill{display:flex;align-items:center;background:linear-gradient(90deg,rgba(255,255,255,0.98),rgba(255,255,255,0.92));padding:6px;border-radius:999px;box-shadow:0 6px 18px rgba(2,6,23,0.06);border:1px solid rgba(15,23,42,0.04);gap:8px}
+.lang-pill .globe{font-size:14px;margin-left:6px}
+.lang-pill select{appearance:none;background:transparent;border:0;padding:4px 8px;font-weight:600;cursor:pointer}
+.lang-pill select:focus{outline:none}
+.visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+.signout{position:fixed;right:20px;top:62px;z-index:600}
+.signout .btn{padding:6px 10px;font-size:13px;background:transparent;color:var(--primary);border:1px solid rgba(107,33,168,0.12);box-shadow:none}
+label{font-size:13px;color:#334155}
+input{padding:12px 14px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);font-size:14px}
+.btn{margin-top:6px;padding:12px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--primary),var(--accent));color:white;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(.98)}
+.helper{padding:0 32px 22px;color:var(--muted);font-size:13px;text-align:center}
+.helper a{color:var(--primary);text-decoration:none;font-weight:600}
+.card-footer{padding:12px 32px 20px;text-align:center;color:var(--muted);font-size:12px}
+
+/* Progress bar for questionnaire */
+.progress-wrap{height:8px;background:rgba(11,17,32,0.06);border-radius:999px;margin-bottom:12px;overflow:hidden}
+.progress{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0;transition:width .6s cubic-bezier(.2,.9,.2,1);box-shadow:0 6px 18px rgba(6,182,212,0.08) inset}
+
+@media (max-width:480px){.card{margin:18px;border-radius:12px}}
+.auth-image {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-image img {
+  max-width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+}
+
+/* Modal/dialog for result */
+.modal-overlay{display:none;position:fixed;inset:0;background:linear-gradient(rgba(2,6,23,0.7), rgba(2,6,23,0.85));align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(2px)}
+.modal-overlay[style*="display: flex"],.modal-overlay.show{display:flex !important}
+.modal{width:95%;max-width:650px;background:linear-gradient(180deg, rgba(255,255,255,0.99), rgba(255,255,255,0.96));border-radius:20px;padding:50px 45px;box-shadow:0 50px 100px rgba(2,6,23,0.9), 0 0 2px rgba(0,0,0,0.15);text-align:center;position:relative;border:1px solid rgba(107,33,168,0.08);animation:modalSlideIn 0.4s cubic-bezier(0.2,0.9,0.2,1)}
+.modal-close{position:absolute;right:24px;top:16px;border:0;background:transparent;font-size:32px;cursor:pointer;color:var(--muted);transition:color 0.2s ease}
+.modal-close:hover{color:#0f172a}
+.modal h3{margin:0 0 32px;font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-0.5px}
+.circular-wrap{display:flex;justify-content:center;margin:24px 0 32px;min-height:250px}
+.circular{width:240px;height:240px;filter:drop-shadow(0 6px 16px rgba(6,182,212,0.2))}
+.circular .circle-bg{stroke:#d1d5db;stroke-width:12}
+.circular .circle-fg{stroke:var(--accent);transform:rotate(-90deg);transform-origin:120px 120px;stroke-linecap:round}
+.circle-text{font-size:48px;fill:#0f172a;font-weight:900;letter-spacing:-2px}
+.risk-category-large{font-weight:800;margin-top:12px;margin-bottom:28px;color:#0f172a;font-size:22px;letter-spacing:0.5px;text-transform:uppercase}
+.risk-category-large.cat-low{color:#059669} /* green */
+.risk-category-large.cat-moderate{color:#d97706} /* amber */
+.risk-category-large.cat-high{color:#dc2626} /* red */
+.risk-category-large.cat-very_high{color:#991b1b} /* dark red */
+.disclaimer.small{font-size:15px;color:#334155;margin:24px 0 30px;line-height:1.7;background:rgba(15,23,42,0.03);padding:18px;border-radius:12px;border-left:4px solid var(--accent);font-weight:500}
+.btn.muted{background:transparent;color:var(--primary);border:1px solid rgba(107,33,168,0.2);transition:all 0.2s ease}
+.btn.muted:hover{border-color:var(--primary);background:rgba(107,33,168,0.04)}
+
+@keyframes modalSlideIn{
+  from{opacity:0;transform:scale(0.92) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* responsive modal */
+@media (max-width:480px){
+  .modal{padding:36px 24px;border-radius:16px;width:90%}
+  .modal h3{font-size:24px;margin-bottom:24px}
+  .circular-wrap{min-height:220px;margin:20px 0 28px}
+  .circular{width:200px;height:200px}
+  .circle-text{font-size:40px}
+  .risk-category-large{font-size:18px;margin-bottom:20px}
+  .disclaimer.small{font-size:13px;padding:12px;margin:18px 0 24px}
+}
+
